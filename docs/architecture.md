@@ -73,6 +73,12 @@ export const CheckoutForm = /*#__PURE__*/ __wa11y_tag(function CheckoutForm() { 
 
 ### Page IR 摘要化机制
 
+**Page IR（Page Intermediate Representation，页面中间表示）** 是 wa11y 放在「原始 DOM / 像素截图」与「大模型」之间的一层轻量 JSON 快照。就像编译器把源码降维成 IR 再交给后端一样，wa11y 把只服务于人类排版的 `<div>` 嵌套、样式类与重复 DOM 节点剥离掉，只保留 Agent 决策和执行所需的 4 类最小信息：**页面上下文与路由**（`page` / `sections`）、**带短 `ref` 的可交互控件**（`forms` / `actions`，含 `disabledBecause` 与 `danger` 标记）、**摘要化的结构化数据表与图表**（`tables` / `media`，含统计值与 `datasetHandle`）、以及**顶层弹窗焦点**（`activeModal`）。
+
+下图是线上 [examples/react-flightsearch](../examples/react-flightsearch)（`LON → NYC`，共 68 个航班）在同一时刻的真实对照：原始 `innerHTML` 为 **84,163 字符**，经 wa11y 压缩后传给 Agent 的 `PageIR` 仅 **5,784 字符（压缩 14.5×，减少 93.1%）**，且可以直接用单次 `wa11y_act` 精准完成 4 项筛选：
+
+![Page IR 实测对照](./assets/page-ir-example-zh.png)
+
 为了避免重复列表把单轮上下文撑爆，`page-ir.ts` 采用「渐进式展开」策略压缩输出体积：
 
 1. **长卡片列表与大表自动摘要**：当同一父容器下渲染出 8 个及以上的重复卡片（或任意数据表格）时，运行时从容器或卡片 Fiber 提取结构化全量数组，注册为内存 `datasetHandle`（如 `ds_list_1`）。`PageIR` 中不再平铺全部卡片全文，而是只输出：
