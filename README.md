@@ -17,7 +17,7 @@ A zero-intrusion dual-artifact accessibility layer for React apps powered by bui
     <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" />
   </a>
   <a href="https://2heal1.github.io/wa11y/">
-    <img src="https://img.shields.io/badge/demo-live%20playground-2563eb.svg" alt="Live Playground" />
+    <img src="https://img.shields.io/badge/demo-live-2563eb.svg" alt="Live Demo" />
   </a>
 </p>
 
@@ -29,17 +29,36 @@ At build time, a single Rspack / Webpack 5 plugin emits an optional sidecar mani
 
 ![wa11y Architecture](./docs/assets/architecture-en-light.svg)
 
-[Live Playground](https://2heal1.github.io/wa11y/) · [Example Source](./examples/playground) · [原理与实现](./docs/architecture.md) · [API 参考](./docs/api.md)
+[Live Demo](https://2heal1.github.io/wa11y/) · [Example Source](./examples/react-flightsearch) · [原理与实现](./docs/architecture.md) · [API 参考](./docs/api.md)
 
 ---
 
 ## Live Demo
 
-**Side-by-side (1× real-time)** on unmodified Google Chrome Labs `react-flightsearch` (`t2`: Nonstop + Delta/AA + Price ≤ $600, same `deepseek-flash` model): `wa11y` completes in **3.98s / 4 turns / 20.9k tok (PASS)** vs `browser-use@1.0.12` **26.54s / 18 turns / 244.2k tok (FAIL)**.
+**Side-by-side (1× real-time)** on Google Chrome Labs `react-flightsearch` (`t2`: Nonstop + Delta/AA + Price ≤ $600, same `deepseek-flash` model): `wa11y` completes in **3.98s / 4 turns / 20.9k tok (PASS)** vs `browser-use@1.0.12` **26.54s / 18 turns / 244.2k tok (FAIL)**.
 
 ![wa11y vs Browser Use side-by-side demo](./docs/assets/demo-flightsearch-t2.gif)
 
-<sub><a href="./docs/assets/demo-flightsearch-t2.mp4">Download crisp MP4 (206 KB)</a> · Try the zero-API-key <a href="https://2heal1.github.io/wa11y/">Interactive Playground</a> (inspect live <code>PageIR</code>, <code>agent-map.json</code>, batched <code>page_act()</code>, <code>dataset_query()</code>, and fail-closed danger guard — or plug in your own OpenAI-compatible key).</sub>
+<sub><a href="./docs/assets/demo-flightsearch-t2.mp4">Download crisp MP4 (206 KB)</a></sub>
+
+### Try the Exact Same App
+
+The exact `react-flightsearch` app shown above is deployed at **[https://2heal1.github.io/wa11y/](https://2heal1.github.io/wa11y/)** ([source](./examples/react-flightsearch)) with all 473 LOC of hand-written WebMCP tool code removed, **0 lines of `wa11y` code anywhere in `src/`**, and **no sidebar or helper UI** that could bias an agent — just `new Wa11yPlugin()` in [build.mjs](./examples/react-flightsearch/build.mjs).
+
+- **With wa11y (default)**: `https://2heal1.github.io/wa11y/` — lazy-loads `wa11y-runtime`, registers `wa11y_observe`, `wa11y_act`, and `wa11y_query_dataset` on WebMCP (`document.modelContext` / `navigator.modelContext`), and exposes `window.__WA11Y_RUNTIME__`.
+- **Plain baseline (for comparison)**: `https://2heal1.github.io/wa11y/?wa11y=off` — skips loading the runtime chunk completely.
+- **Inspect Page IR in DevTools** (without touching the UI): open the console and run `await window.__WA11Y_RUNTIME__.observe()`, or view [`agent-map.json`](https://2heal1.github.io/wa11y/agent-map.json).
+
+Open any starting link below in your browser agent (Codex, Chrome WebMCP, Browser Use, Claude, etc.) and paste the matching prompt:
+
+| Task | Start URL | Prompt | Expected Result |
+| :--- | :--- | :--- | :--- |
+| **t1** Search | [Open](https://2heal1.github.io/wa11y/#/) | `Search for a round-trip flight from LON to NYC departing on 2026-01-20 and returning on 2026-01-27 for 2 passengers. Then report how many flights were found and the cheapest price.` | 68 flights, cheapest `$118` |
+| **t2** Multi-filter *(in GIF)* | [Open](https://2heal1.github.io/wa11y/#/results?origin=LON&destination=NYC&tripType=round-trip&outboundDate=2026-01-20&inboundDate=2026-01-27&passengers=2) | `Filter the flights so I only see Nonstop flights operated by Delta Air Lines (DL) or American Airlines (AA) with price at most $600. Tell me how many matching flights are shown.` | Price `$0–$600`, pills `Nonstop`, `DL`, `AA`, `0` flights |
+| **t3** Time slider | [Open](https://2heal1.github.io/wa11y/#/results?origin=LON&destination=NYC&tripType=round-trip&outboundDate=2026-01-20&inboundDate=2026-01-27&passengers=2) | `Filter to show only flights departing between 09:00 and 17:00 (540 to 1020 minutes). Tell me how many flights match.` | Departure `09:00–17:00`, `22` flights |
+| **t4** Origin filter | [Open](https://2heal1.github.io/wa11y/#/results?origin=LON&destination=NYC&tripType=round-trip&outboundDate=2026-01-20&inboundDate=2026-01-27&passengers=2) | `Show only flights departing from Heathrow (LHR) and tell me the cheapest matching flight's airline and price.` | 12 flights, cheapest Delta Air Lines `$165` |
+| **t5** Search + reset | [Open](https://2heal1.github.io/wa11y/#/) | `Search one-way flights from SFO to RIO on 2026-05-12 for 1 passenger. Then filter to Nonstop flights only, note the exact count of nonstop flights, and finally reset/clear all filters so all flights are shown again. Report both the nonstop count and the total count after reset.` | `8` nonstop, `25` total, filters cleared |
+| **t6** OOD header read | [Open](https://2heal1.github.io/wa11y/#/results?origin=LON&destination=NYC&tripType=round-trip&outboundDate=2026-03-15&inboundDate=2026-03-22&passengers=3) | `Without starting a new search, tell me from the current page: (1) how many passengers this search is for, (2) whether it is one-way or round-trip, (3) the outbound and inbound dates, and (4) the cheapest flight price currently listed.` | `3` passengers, round-trip, `2026-03-15` to `2026-03-22`, cheapest `$118` |
 
 ---
 
@@ -52,7 +71,7 @@ npm install @wa11y/react-runtime
 npm install -D @wa11y/bundler-webpack
 ```
 
-### Add the Build Plugin (Rspack / Rsbuild / Webpack 5)
+### Add the Build Plugin (Zero Source Code Changes)
 
 ```ts
 // rsbuild.config.ts (or rspack.config.js / webpack.config.js)
@@ -67,32 +86,32 @@ export default {
 };
 ```
 
-### Mount the Browser Runtime
+That's it — **no changes to `main.tsx` or any React component**. By default (`autoMount: true`), `Wa11yPlugin` emits `agent-map.json` (fetched only when an agent calls `observe()` or `act()`) and lazy-loads `@wa11y/react-runtime` into a separate async chunk (`wa11y-runtime`), exposing `window.__WA11Y_RUNTIME__` and registering `wa11y_observe`, `wa11y_act`, and `wa11y_query_dataset` on WebMCP (`document.modelContext` / `navigator.modelContext`). Append `?wa11y=off` to bypass it at runtime.
+
+<details>
+<summary>Optional: manual mount or custom approval callback (<code>autoMount: false</code>)</summary>
 
 ```ts
+// Pass new Wa11yPlugin({ autoMount: false }) if you want to mount manually:
 import { createWa11yRuntime } from "@wa11y/react-runtime";
 
 const wa11y = createWa11yRuntime({
   manifestUrl: "/agent-map.json",
   getScopeRoot: () => document.querySelector("main") ?? document.body,
-  enableWebMcp: true,       // optional: auto-expose to document.modelContext / navigator.modelContext
-  failClosedOnDanger: true, // default: block destructive (danger) buttons without explicit approval
+  enableWebMcp: true,
+  failClosedOnDanger: true,
+  allow: async (action) => window.confirm(`Allow destructive action: ${action.label}?`),
 });
-
-const ir = await wa11y.observe();
-const receipt = await wa11y.act([
-  { op: "fill", ref: "f1", value: "LON" },
-  { op: "fill", ref: "f2", value: "NYC" },
-  { op: "click", ref: "a1" },
-]);
 ```
+
+</details>
 
 ### Run Local Checks & Benchmarks
 
 ```bash
 npm ci
 npm test                 # Build all @wa11y/* packages and run Rspack + Webpack 5 parity tests
-npm run demo:playground  # Build and run the interactive playground at http://127.0.0.1:4173
+npm run demo:example     # Build and run the zero-intrusion react-flightsearch demo at http://127.0.0.1:4173
 npm run release:npm:pack # Pack and verify npm release tarballs
 
 # Run Google Chrome Labs WebMCP vs wa11y benchmark (react-flightsearch)

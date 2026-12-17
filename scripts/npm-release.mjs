@@ -132,8 +132,16 @@ async function validateArchive(archivePath, expectedName, expectedVersion) {
   if (!files.includes("package/dist/index.js") || !files.includes("package/dist/index.d.ts")) {
     throw new Error(`${expectedName} archive missing compiled dist/index.js or dist/index.d.ts.`);
   }
-  if (expectedName === "@wa11y/bundler-webpack" && !files.includes("package/dist/loader.cjs")) {
-    throw new Error(`${expectedName} archive missing package/dist/loader.cjs.`);
+  if (expectedName === "@wa11y/bundler-webpack") {
+    for (const reqFile of [
+      "package/dist/loader.cjs",
+      "package/dist/auto-mount-loader.cjs",
+      "package/dist/auto-mount-entry.mjs",
+    ]) {
+      if (!files.includes(reqFile)) {
+        throw new Error(`${expectedName} archive missing ${reqFile}.`);
+      }
+    }
   }
 }
 

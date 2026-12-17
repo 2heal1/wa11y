@@ -9,6 +9,17 @@ import { analyzeAndTransformModule } from "./ast-analyzer.js";
 
 export { analyzeAndTransformModule } from "./ast-analyzer.js";
 
+export interface Wa11yAutoMountOptions {
+  /** URL of the sidecar manifest fetched lazily on first observe/act. Default: "./<manifestFilename>" */
+  manifestUrl?: string;
+  /** Auto-register wa11y_observe / wa11y_act / wa11y_query_dataset on WebMCP modelContext. Default: true */
+  enableWebMcp?: boolean;
+  /** Block destructive (danger) controls unless explicitly approved. Default: true */
+  failClosedOnDanger?: boolean;
+  /** Runtime module specifier. Default: "@wa11y/react-runtime" */
+  runtimeSpecifier?: string;
+}
+
 export interface Wa11yPluginOptions {
   /** Output filename of the sidecar semantic dictionary. Default: "agent-map.json" */
   manifestFilename?: string;
@@ -18,6 +29,12 @@ export interface Wa11yPluginOptions {
   include?: RegExp;
   /** Regex matching paths to skip. Default: /node_modules/ */
   exclude?: RegExp;
+  /**
+   * Automatically lazy-load and mount @wa11y/react-runtime so apps need zero entry-file code.
+   * Can be disabled at runtime with `?wa11y=off` or at build time with `autoMount: false`.
+   * Default: true
+   */
+  autoMount?: boolean | Wa11yAutoMountOptions;
 }
 
 interface RegistryStore {
@@ -61,6 +78,11 @@ export interface BundlerCompilerLike {
     };
   };
   webpack?: {
+    EntryPlugin?: new (
+      context: string,
+      entry: string,
+      options?: string | { name?: string },
+    ) => { apply(compiler: BundlerCompilerLike): void };
     Compilation?: {
       PROCESS_ASSETS_STAGE_SUMMARIZE?: number;
     };
@@ -98,6 +120,7 @@ export class Wa11yPlugin {
       rootContext: options.rootContext ?? "",
       include: options.include ?? /\.[jt]sx$/,
       exclude: options.exclude ?? /node_modules/,
+      autoMount: options.autoMount ?? true,
     };
     this.registryId = `wa11y_reg_${nextRegistrySeq++}`;
   }
@@ -112,6 +135,24 @@ export class Wa11yPlugin {
 
     const currentDir = path.dirname(fileURLToPath(import.meta.url));
     const loaderPath = path.resolve(currentDir, "./loader.cjs");
+
+    if (this.options.autoMount !== false) {
+      const EntryPlugin = compiler.webpack?.EntryPlugin;
+      if (EntryPlugin) {
+        const amOpts: Wa11yAutoMountOptions =
+          typeof this.options.autoMount === "object" ? this.options.autoMount : {};
+        const autoMountLoaderPath = path.resolve(currentDir, "./auto-mount-loader.cjs");
+        const autoMountEntryPath = path.resolve(currentDir, "./auto-mount-entry.mjs");
+        const loaderQuery = JSON.stringify({
+          manifestUrl: amOpts.manifestUrl ?? `./${this.options.manifestFilename}`,
+          enableWebMcp: amOpts.enableWebMcp ?? true,
+          failClosedOnDanger: amOpts.failClosedOnDanger ?? true,
+          runtimeSpecifier: amOpts.runtimeSpecifier ?? "@wa11y/react-runtime",
+        });
+        const request = `!!${autoMountLoaderPath}?${loaderQuery}!${autoMountEntryPath}`;
+        new EntryPlugin(rootContext, request, { name: undefined }).apply(compiler);
+      }
+    }
 
     compiler.options.module = compiler.options.module ?? {};
     compiler.options.module.rules = compiler.options.module.rules ?? [];

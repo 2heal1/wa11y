@@ -30,7 +30,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsc -b && node -e \"require('fs').copyFileSync('src/loader.cjs','dist/loader.cjs')\""
+    "build": "tsc -b && node -e \"const fs=require('fs'); for (const f of ['loader.cjs','auto-mount-loader.cjs','auto-mount-entry.mjs']) fs.copyFileSync('src/'+f,'dist/'+f)\""
   },
   "keywords": [
     "wa11y",

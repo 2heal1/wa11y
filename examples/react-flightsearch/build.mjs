@@ -29,7 +29,6 @@ const config = {
     alias: {
       "@wa11y/protocol": path.join(repoRoot, "packages/protocol/dist/index.js"),
       "@wa11y/react-runtime": path.join(repoRoot, "packages/react-runtime/dist/index.js"),
-      "@wa11y/agent": path.join(repoRoot, "packages/agent/dist/index.js"),
     },
   },
   experiments: {
@@ -55,10 +54,9 @@ const config = {
     ],
   },
   plugins: [
-    new Wa11yPlugin({
-      // Only instrument the sample business app; keep the inspector UI excluded.
-      include: [path.join(__dirname, "src/CloudConsoleApp.tsx")],
-    }),
+    // Zero-intrusion integration: 0 lines of wa11y code anywhere in src/.
+    // Emits agent-map.json and lazy-mounts @wa11y/react-runtime automatically (disable with ?wa11y=off).
+    new Wa11yPlugin(),
     new rspack.HtmlRspackPlugin({
       template: path.join(__dirname, "index.html"),
       inject: "body",
@@ -78,7 +76,7 @@ function build() {
         if (closeErr) return reject(closeErr);
         const manifestPath = path.join(distDir, "agent-map.json");
         const manifestBytes = fs.existsSync(manifestPath) ? fs.statSync(manifestPath).size : 0;
-        console.log(`Built examples/playground -> ${distDir} (agent-map.json: ${manifestBytes} B)`);
+        console.log(`Built examples/react-flightsearch -> ${distDir} (agent-map.json: ${manifestBytes} B)`);
         resolve();
       });
     });
@@ -108,6 +106,6 @@ if (isServe) {
     fs.createReadStream(target).pipe(res);
   });
   server.listen(port, "127.0.0.1", () => {
-    console.log(`wa11y playground running at http://127.0.0.1:${port}`);
+    console.log(`wa11y react-flightsearch demo running at http://127.0.0.1:${port}`);
   });
 }
