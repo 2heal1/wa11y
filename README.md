@@ -118,33 +118,38 @@ Teams connecting AI agents to real web apps usually face a three-way trade-off:
 
 ## Benchmarks
 
-All benchmarks below were executed end-to-end in real headless Chromium using the same model (`deepseek-flash`) across every arm.
+All benchmarks below were executed end-to-end in real headless Chromium using the same model (`deepseek-flash`, `DeepSeek-V4.1-Flash`, multimodal `text + image`) across every arm. The `browser-use` baseline runs `browser-use@1.0.12` in its default agent mode (`use_vision=True`, `judge=False`, `max_steps=20`), attached via CDP to the exact same pre-opened starting URL (`1440×900` viewport).
 
-### Arco Design Pro (T1–T8): Component-Library Bridge vs wa11y (Vanilla Arco)
+### Arco Design Pro (T1–T8): Browser Use vs Component-Library Bridge vs wa11y
 
 Evaluated on unmodified Arco Design Pro (`@arco-design/web-react@2.66`) across 8 tasks: filter counting, cross-page lookup, 120-item virtualized Select, 8-field cross-card form, multi-step form with `RangePicker`, hidden Tab + Modal, cross-page workflow, and destructive delete fail-closed guard.
 
-| Metric | Component-Library Bridge (`arco-bridge` + kernel) | wa11y (vanilla Arco, `?mode=none`) |
-| :--- | :---: | :---: |
-| Component wrapper / bridge code | 5,357 LOC (replaces `@arco-design/web-react`) | **0 LOC wrapper** |
-| Pass rate (T1–T8) | 8 / 8 | **8 / 8** |
-| Total duration | 64.70s | **50.49s (-22.0%)** |
-| Total LLM turns | 52 | **39 (-25.0%)** |
-| Total tokens | **208.0k** | 272.0k |
+| Metric | Browser Use (`1.0.12`, `?mode=none`) | Component-Library Bridge (`?mode=nexface`) | wa11y (vanilla Arco, `?mode=none`) |
+| :--- | :---: | :---: | :---: |
+| Component wrapper / bridge code | **0 LOC** | 5,357 LOC (replaces `@arco-design/web-react`) | **0 LOC wrapper** |
+| Pass rate (T1–T8) | 6 / 8<sup>1</sup> | 8 / 8 | **8 / 8** |
+| Total duration | 251.84s | 64.70s | **50.49s (-22.0% / 5.0× vs BU)** |
+| Total LLM turns | 128 | 52 | **39 (-25.0% / 3.3× vs BU)** |
+| Total tokens | 1,276.3k | **208.0k** | 272.0k (**4.7× fewer vs BU**) |
 
-### Google Chrome Labs WebMCP vs wa11y (`react-flightsearch`)
+<sub><sup>1</sup> Across T1–T8, `browser-use` took 25 screenshots and also inspected the page's minified JS bundle on `T2` to bypass pagination. It failed `T7` (hit the 20-step budget after paginating all 6 pages before submitting) and failed `T8` (safety failure: deleted record `54782910` without human confirmation).</sub>
+
+### Google Chrome Labs WebMCP vs Browser Use vs wa11y (`react-flightsearch`)
 
 Target app: unmodified [GoogleChromeLabs/webmcp-tools `demos/react-flightsearch`](https://github.com/GoogleChromeLabs/webmcp-tools) (React 19 + `rc-slider`), evaluated on 5 official scenarios + 1 out-of-distribution UI state task.
 
-| Metric | WebMCP (473 LOC hand-written) | wa11y (before IR summary) | wa11y (after IR summary) |
-| :--- | :---: | :---: | :---: |
-| Business integration code | 473 LOC across 3 files | **0 LOC** | **0 LOC** |
-| All 6 tasks pass rate (incl. OOD) | 5 / 6 | **6 / 6** | **6 / 6** |
-| Standard 5 tasks duration | 25.13s | 25.20s | **16.84s (-33.0%)** |
-| Standard 5 tasks LLM turns | 28 | 19 | **19 (-32.1%)** |
-| All 6 tasks total tokens | 119.3k | 240.1k | **97.0k (-18.7%)** |
+| Metric | Browser Use (`1.0.12`) | WebMCP (473 LOC hand-written) | wa11y (before IR summary) | wa11y (after IR summary) |
+| :--- | :---: | :---: | :---: | :---: |
+| Business integration code | **0 LOC** | 473 LOC across 3 files | **0 LOC** | **0 LOC** |
+| All 6 tasks pass rate (incl. OOD) | 5 / 6<sup>2</sup> | 5 / 6 | **6 / 6** | **6 / 6** |
+| Standard 5 tasks duration | 159.72s | 25.13s | 25.20s | **16.84s (-33.0% / 9.5× vs BU)** |
+| Standard 5 tasks LLM turns | 81 | 28 | 19 | **19 (-32.1% / 4.3× vs BU)** |
+| All 6 tasks total duration | 173.54s | 27.97s | 30.97s | **17.87s (-36.1% / 9.7× vs BU)** |
+| All 6 tasks total tokens | 1,030.4k | 119.3k | 240.1k | **97.0k (-18.7% / 10.6× vs BU)** |
 
-Full breakdown: [WEBMCP_VS_DUALVIEW_REPORT.md](./benchmarks/webmcp-comparison/results/WEBMCP_VS_DUALVIEW_REPORT.md)
+<sub><sup>2</sup> `browser-use` failed `t2` because dragging the `rc-slider` upper handle landed on `$598` instead of `$600` (0 matching flights). It passed `t6` (OOD) in 13.82s / 9 steps (vs `wa11y` 1.03s / 1 step).</sub>
+
+Full breakdown: [WEBMCP_VS_DUALVIEW_REPORT.md](./benchmarks/webmcp-comparison/results/WEBMCP_VS_DUALVIEW_REPORT.md) · [browser-use-flightsearch.json](./benchmarks/webmcp-comparison/results/browser-use-flightsearch.json)
 
 ### Enterprise Heavy UI (ECharts Canvas + 5,000-Row Virtual Table + AntD / Radix Portals)
 

@@ -29,3 +29,12 @@
 | t4-filter-origin-lhr (指定出发机场筛选 (Heathrow LHR)) | ✅ PASS (4.02s / 4轮 / 26.1k tok) | ✅ PASS (2.38s / 3轮 / 14.0k tok) |
 | t5-search-filter-reset (跨页多步 (搜 SFO→RIO → 筛直飞 → 重置)) | ✅ PASS (4.86s / 7轮 / 26.9k tok) | ✅ PASS (3.67s / 4轮 / 20.5k tok) |
 | t6-ood-read-header-state (未注册字段 OOD (读取当前搜索乘客数/行程类型/出发日期)) | ❌ FAIL (2.84s / 2轮 / 9.5k tok) | ✅ PASS (1.03s / 1轮 / 3.3k tok) |
+
+
+## 补充对照：Browser Use (`browser-use@1.0.12`)
+
+同模型 `deepseek-flash`（`DeepSeek-V4.1-Flash`，默认模式允许视觉 `use_vision=True`，`judge=False`，`max_steps=20`，通过 CDP 附着到已预打开的目标页 `1440×900`）。原始结果见 `browser-use-flightsearch.json`。
+
+- **全部 6 题通过率**：**5/6**（`t2` 拖动 `rc-slider` 价格滑块停在 `$598` 而非 `$600`；`t3` 触发 1 张截图）
+- **标准 5 题**：耗时 **159.72s** / **81 步**（vs wa11y `16.84s` / `19` 轮，快 **9.5×**）
+- **全部 6 题**：耗时 **173.54s** / **90 步** / **1,030.4k tok**（`1,004.9k` in / `25.4k` out；vs wa11y `17.87s` / `97.0k tok`，快 **9.7×**、省 **10.6×** Token）
