@@ -1,0 +1,39 @@
+{
+  "name": "@wa11y/agent",
+  "version": "0.1.0",
+  "description": "Lightweight OpenAI/DeepSeek-compatible agent loop for wa11y with sliding PageIR snapshot compaction and token telemetry.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@wa11y/protocol": "0.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/2heal1/wa11y.git",
+    "directory": "packages/agent"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "keywords": [
+    "wa11y",
+    "ai-agent",
+    "deepseek",
+    "openai",
+    "webmcp"
+  ]
+}

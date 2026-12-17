@@ -1,0 +1,41 @@
+{
+  "name": "@wa11y/react-runtime",
+  "version": "0.1.0",
+  "description": "Zero-intrusion React Fiber x DOM runtime for wa11y: summarized PageIR, heavy-component adapters, batched DOM execution, and fail-closed danger guards.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@wa11y/protocol": "0.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/2heal1/wa11y.git",
+    "directory": "packages/react-runtime"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "keywords": [
+    "wa11y",
+    "react",
+    "fiber",
+    "a11y",
+    "ai-agent",
+    "webmcp",
+    "browser-automation"
+  ]
+}

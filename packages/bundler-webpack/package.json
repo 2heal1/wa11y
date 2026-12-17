@@ -1,0 +1,44 @@
+{
+  "name": "@wa11y/bundler-webpack",
+  "version": "0.1.0",
+  "description": "Rspack and Webpack 5 plugin for wa11y that emits tree-shaken agent-map.json sidecar metadata with zero business code changes.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@wa11y/protocol": "0.1.0"
+  },
+  "peerDependencies": {
+    "typescript": ">=5.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/2heal1/wa11y.git",
+    "directory": "packages/bundler-webpack"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -b && node -e \"require('fs').copyFileSync('src/loader.cjs','dist/loader.cjs')\""
+  },
+  "keywords": [
+    "wa11y",
+    "rspack",
+    "webpack",
+    "rsbuild",
+    "react",
+    "ai-agent",
+    "webmcp"
+  ]
+}

@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440">
+  <defs>
+    <pattern id="dotGrid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="0.8" fill="#e4e4e7" />
+    </pattern>
+    <marker id="arrowGray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#71717a" />
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#2563eb" />
+    </marker>
+  </defs>
+
+  <style>
+    .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; }
+    .mono { font-family: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace; }
+  </style>
+
+  <!-- Canvas -->
+  <rect x="0.5" y="0.5" width="959" height="439" rx="10" fill="#fafafa" stroke="#e4e4e7" stroke-width="1" />
+  <rect x="1" y="1" width="958" height="438" rx="10" fill="url(#dotGrid)" />
+
+  <!-- Top Section Header -->
+  <text x="28" y="34" class="sans" font-size="13" font-weight="600" fill="#18181b">wa11y 双产物架构</text>
+  <text x="176" y="34" class="sans" font-size="11.5" fill="#71717a">构建期零侵入提取语义旁路，运行期通过 React Fiber 与 DOM 交叉验证生成精简 Page IR</text>
+
+  <!-- Phase 1: Build Time Box (Left) -->
+  <rect x="28" y="54" width="276" height="358" rx="8" fill="#ffffff" stroke="#a1a1aa" stroke-width="1" stroke-dasharray="4 3" />
+  <text x="44" y="76" class="sans" font-size="11" font-weight="600" fill="#52525b">BUILD TIME · RSPACK / WEBPACK 5</text>
+
+  <!-- Source TSX -->
+  <rect x="44" y="92" width="244" height="58" rx="6" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1" />
+  <text x="58" y="114" class="sans" font-size="12" font-weight="600" fill="#18181b">原始 React 业务源码</text>
+  <text x="58" y="134" class="mono" font-size="10.5" fill="#52525b">*.tsx / *.jsx (0 行业务 Tool)</text>
+
+  <line x1="166" y1="150" x2="166" y2="176" stroke="#71717a" stroke-width="1.2" marker-end="url(#arrowGray)" />
+
+  <!-- AST Pre-Loader -->
+  <rect x="44" y="180" width="244" height="78" rx="6" fill="#ffffff" stroke="#18181b" stroke-width="1.2" />
+  <text x="58" y="201" class="sans" font-size="12" font-weight="600" fill="#18181b">Wa11yPlugin (Pre-Loader)</text>
+  <text x="58" y="220" class="sans" font-size="10.5" fill="#52525b">注入纯标记 __aid（保留 Tree-Shaking）</text>
+  <text x="58" y="238" class="sans" font-size="10.5" fill="#52525b">提取 Props / State / disabled / Routes</text>
+
+  <!-- Split arrows from plugin -->
+  <line x1="110" y1="258" x2="110" y2="290" stroke="#71717a" stroke-width="1.2" marker-end="url(#arrowGray)" />
+  <line x1="222" y1="258" x2="222" y2="290" stroke="#2563eb" stroke-width="1.3" marker-end="url(#arrowBlue)" />
+
+  <!-- Artifact A: JS Chunks -->
+  <rect x="44" y="294" width="116" height="98" rx="6" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1" />
+  <text x="56" y="316" class="sans" font-size="11.5" font-weight="600" fill="#18181b">给人看的产物</text>
+  <text x="56" y="336" class="mono" font-size="10" fill="#52525b">entry + lazy</text>
+  <text x="56" y="352" class="mono" font-size="10" fill="#52525b">JS Chunks</text>
+  <text x="56" y="374" class="sans" font-size="10" fill="#71717a">仅增 ~200B gzip</text>
+
+  <!-- Artifact B: agent-map.json (Accent) -->
+  <rect x="172" y="294" width="116" height="98" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.3" />
+  <text x="184" y="316" class="sans" font-size="11.5" font-weight="600" fill="#1d4ed8">给 Agent 的旁路</text>
+  <text x="184" y="336" class="mono" font-size="10" fill="#1d4ed8">agent-map.json</text>
+  <text x="184" y="354" class="sans" font-size="10" fill="#52525b">跨 Chunk 合并</text>
+  <text x="184" y="372" class="sans" font-size="10" fill="#52525b">按需懒加载不阻塞</text>
+
+  <!-- Phase 2: Browser Runtime Box (Center) -->
+  <rect x="336" y="54" width="356" height="358" rx="8" fill="#ffffff" stroke="#a1a1aa" stroke-width="1" stroke-dasharray="4 3" />
+  <text x="352" y="76" class="sans" font-size="11" font-weight="600" fill="#52525b">RUNTIME · BROWSER (@wa11y/react-runtime)</text>
+
+  <!-- React Fiber + DOM -->
+  <rect x="352" y="92" width="324" height="72" rx="6" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1" />
+  <text x="366" y="113" class="sans" font-size="12" font-weight="600" fill="#18181b">React Fiber 树 × 实时 DOM 交叉校验</text>
+  <text x="366" y="132" class="sans" font-size="10.5" fill="#52525b">仅读取已提交 current 树 · 过滤 display:none / 不可见节点</text>
+  <text x="366" y="149" class="sans" font-size="10.5" fill="#52525b">通过 __aid 反查静态语义（disabled 原因、组件角色、路由表）</text>
+
+  <!-- Arrow from JS Chunks to Fiber/DOM -->
+  <path d="M 102 392 L 102 403 L 318 403 L 318 128 L 348 128" fill="none" stroke="#71717a" stroke-width="1.2" marker-end="url(#arrowGray)" />
+  <!-- Arrow from agent-map.json to Page IR -->
+  <path d="M 288 343 L 326 343 L 326 226 L 348 226" fill="none" stroke="#2563eb" stroke-width="1.3" marker-end="url(#arrowBlue)" />
+
+  <line x1="514" y1="164" x2="514" y2="188" stroke="#2563eb" stroke-width="1.3" marker-end="url(#arrowBlue)" />
+
+  <!-- Page IR + Adapters (Accent Core) -->
+  <rect x="352" y="192" width="324" height="104" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4" />
+  <text x="366" y="213" class="sans" font-size="12" font-weight="600" fill="#1d4ed8">结构化 Page IR + 摘要化引擎</text>
+  <text x="366" y="233" class="sans" font-size="10.5" fill="#18181b">· 重组件适配：ECharts 数据 / Portal 下拉 / rc-slider 滑块</text>
+  <text x="366" y="251" class="sans" font-size="10.5" fill="#18181b">· 虚拟表与长卡片列表：统计摘要 + 5 条样本 + datasetHandle</text>
+  <text x="366" y="269" class="sans" font-size="10.5" fill="#18181b">· 共享 &lt;datalist&gt; 去重 · 弹窗焦点栈隔离</text>
+  <text x="366" y="286" class="mono" font-size="9.5" fill="#1d4ed8">PageIR: forms, tables, sections, actions, media</text>
+
+  <!-- Executor Box -->
+  <rect x="352" y="320" width="324" height="72" rx="6" fill="#ffffff" stroke="#18181b" stroke-width="1.2" />
+  <text x="366" y="341" class="sans" font-size="12" font-weight="600" fill="#18181b">事件执行器与智能静默等待 (Executor)</text>
+  <text x="366" y="360" class="sans" font-size="10.5" fill="#52525b">批量 fill / click · 原生 setter + _valueTracker 驱动 React</text>
+  <text x="366" y="377" class="sans" font-size="10.5" fill="#52525b">MutationObserver 等待路由与异步提交稳定，直接回传新快照</text>
+
+  <!-- Executor back to Fiber/DOM loop -->
+  <path d="M 352 356 L 342 356 L 342 146 L 348 146" fill="none" stroke="#71717a" stroke-width="1.1" stroke-dasharray="3 2" marker-end="url(#arrowGray)" />
+
+  <!-- Phase 3: Agent Layer (Right) -->
+  <rect x="724" y="54" width="208" height="358" rx="8" fill="#ffffff" stroke="#a1a1aa" stroke-width="1" stroke-dasharray="4 3" />
+  <text x="740" y="76" class="sans" font-size="11" font-weight="600" fill="#52525b">AGENT HOST</text>
+
+  <!-- 3 Generic Tools -->
+  <rect x="740" y="92" width="176" height="122" rx="6" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1" />
+  <text x="752" y="113" class="sans" font-size="11.5" font-weight="600" fill="#18181b">3 个通用协议原语</text>
+  <text x="752" y="135" class="mono" font-size="10.5" fill="#1d4ed8">page_observe()</text>
+  <text x="752" y="152" class="sans" font-size="10" fill="#52525b">读取当前精简 Page IR</text>
+  <text x="752" y="172" class="mono" font-size="10.5" fill="#1d4ed8">page_act(steps[])</text>
+  <text x="752" y="189" class="sans" font-size="10" fill="#52525b">同页批量操作 + 回传快照</text>
+  <text x="752" y="206" class="mono" font-size="10.5" fill="#1d4ed8">dataset_query(...)</text>
+
+  <!-- LLM / External Host -->
+  <rect x="740" y="246" width="176" height="146" rx="6" fill="#ffffff" stroke="#18181b" stroke-width="1.2" />
+  <text x="752" y="268" class="sans" font-size="12" font-weight="600" fill="#18181b">任意 Agent / LLM 宿主</text>
+  <text x="752" y="290" class="sans" font-size="10.5" fill="#52525b">· 内置 @wa11y/agent</text>
+  <text x="752" y="308" class="sans" font-size="10.5" fill="#52525b">· WebMCP 自动桥接</text>
+  <text x="752" y="326" class="sans" font-size="10.5" fill="#52525b">· 外部评测底座 / 插件</text>
+  <line x1="752" y1="344" x2="904" y2="344" stroke="#e4e4e7" stroke-width="1" />
+  <text x="752" y="363" class="sans" font-size="10" fill="#71717a">仅保留最近 2 份完整快照</text>
+  <text x="752" y="379" class="sans" font-size="10" fill="#71717a">历史快照自动折叠防膨胀</text>
+
+  <!-- Arrows between Runtime and Agent (zero crossing) -->
+  <!-- Page IR -> Tools -->
+  <path d="M 676 224 L 708 224 L 708 148 L 736 148" fill="none" stroke="#2563eb" stroke-width="1.3" marker-end="url(#arrowBlue)" />
+  <!-- Tools <-> LLM -->
+  <line x1="828" y1="214" x2="828" y2="242" stroke="#18181b" stroke-width="1.2" marker-end="url(#arrowGray)" />
+  <!-- LLM/Tools -> Executor -->
+  <path d="M 740 318 L 708 318 L 708 356 L 680 356" fill="none" stroke="#71717a" stroke-width="1.2" marker-end="url(#arrowGray)" />
+</svg>

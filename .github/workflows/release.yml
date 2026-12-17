@@ -1,0 +1,69 @@
+name: Publish wa11y Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact release version to publish or recover from main (e.g. 0.1.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: wa11y-release-${{ github.ref_name }}-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == '2heal1/wa11y'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout release source
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js for npm OIDC
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install OIDC-capable npm
+        run: npm install --global npm@11.15.0
+
+      - name: Verify release version matches packages
+        env:
+          TARGET_VERSION: ${{ github.event_name == 'push' && github.ref_name || inputs.version }}
+        run: node scripts/npm-release.mjs verify-version --version "$TARGET_VERSION"
+
+      - name: Build and test packages
+        run: npm test
+
+      - name: Publish @wa11y packages via OIDC Trusted Publishing
+        run: node scripts/npm-release.mjs publish --output-dir "${{ runner.temp }}/npm-packages"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event_name == 'push' && github.ref_name || format('v{0}', inputs.version) }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "GitHub Release $TAG already exists."
+          else
+            gh release create "$TAG" \
+              --target "${{ github.sha }}" \
+              --title "wa11y ${TAG}" \
+              --generate-notes
+          fi

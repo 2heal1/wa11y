@@ -1,0 +1,269 @@
+{
+  "model": "deepseek-flash",
+  "timestamp": "2026-12-15T11:55:00.349Z",
+  "target": "GoogleChromeLabs/webmcp-tools/demos/react-flightsearch",
+  "webmcpGlueLoc": {
+    "src/webmcp.ts": 303,
+    "src/components/FlightSearch.tsx (useWebMCP + CustomEvent sync)": 45,
+    "src/components/FlightResults.tsx (useWebMCP + refs + CustomEvent sync)": 125,
+    "total": 473
+  },
+  "totals": {
+    "webmcp": {
+      "passedAll": "5/6",
+      "passedStandard": "5/5",
+      "durationMs": 27974,
+      "stdDurationMs": 25132,
+      "llmRequests": 30,
+      "stdLlmRequests": 28,
+      "totalTokens": 119267,
+      "stdTotalTokens": 109719
+    },
+    "dualview": {
+      "passedAll": "6/6",
+      "passedStandard": "5/5",
+      "durationMs": 17870,
+      "stdDurationMs": 16840,
+      "llmRequests": 20,
+      "stdLlmRequests": 19,
+      "totalTokens": 96951,
+      "stdTotalTokens": 93691
+    }
+  },
+  "webmcpResults": [
+    {
+      "engine": "webmcp-handwritten",
+      "taskId": "t1-search-roundtrip",
+      "category": "standard-webmcp",
+      "title": "往返航班搜索 (LON → NYC, 2人)",
+      "passed": true,
+      "detail": "routeOk=true, cards=68, minPrice=$118, outputHasCount=true, outputHasMinPrice=true",
+      "durationMs": 3971,
+      "llmRequests": 3,
+      "toolCalls": [
+        "searchFlights",
+        "listFlights"
+      ],
+      "inputTokens": 9909,
+      "outputTokens": 758,
+      "totalTokens": 10667,
+      "output": "Search complete. Here's what I found:\n\n**Search:** Round-trip LON → NYC, departing 2026-01-20, returning 2026-01-27, 2 passengers\n\n**Results:**\n- **Flights found:** 68\n- **Cheapest price:** $118 — Singapore Airlines (SQ), flight ID 45: London Luton (LTN) → New York JFK, departing 13:40 / arriving 04:44 (15h 04m, 2 stops), return departing 04:24 / arriving 14:54 (10h 30m, 2 stops)\n\nA couple of notes:\n- The results cover London-area origins (LHR, LGW, STN, LTN, LCY) and NYC-area destinations (JFK, LGA, EWR), so all 68 itineraries are within your requested city pair.\n- The $118 figure is the price shown in the results listing; the tool doesn't indicate whether that is per-passenger or total for the 2 travelers, so I can't confirm the final total from the available data."
+    },
+    {
+      "engine": "webmcp-handwritten",
+      "taskId": "t2-filter-multicondition",
+      "category": "standard-webmcp",
+      "title": "组合筛选 (直飞 + Delta/AA + <$600)",
+      "passed": true,
+      "detail": "maxPrice=$0-$600, pills=[Nonstop,DL,AA,Price], cards=0, allMatch=true, countOk=true",
+      "durationMs": 9065,
+      "llmRequests": 11,
+      "toolCalls": [
+        "setFilters",
+        "listFlights",
+        "setFilters",
+        "listFlights",
+        "listFlights",
+        "setFilters",
+        "listFlights",
+        "resetFilters",
+        "listFlights",
+        "setFilters",
+        "listFlights"
+      ],
+      "inputTokens": 37933,
+      "outputTokens": 1298,
+      "totalTokens": 39231,
+      "output": "**0 matching flights are shown.**\n\nThe filters are now set to: Nonstop only (0 stops), airlines Delta (DL) and American (AA), max price $600 — and the results list is empty.\n\nTo confirm this wasn't a filter glitch, I reset the filters and inspected the full list of 68 flights. Here's why nothing qualifies:\n\n**Delta Air Lines (DL) flights:**\n- LHR→LGA, 1 stop, $165 — not nonstop\n- LGW→JFK, 2 stops, $929 — not nonstop\n- LTN→JFK, nonstop, $998 — over $600\n- LTN→LGA, nonstop, $827 — over $600\n- LCY→LGA, 1 stop, $620 — not nonstop and over $600\n\n**American Airlines (AA) flights:**\n- LGW→EWR, 2 stops, $1284 — not nonstop\n- STN→EWR, 2 stops, $567 — not nonstop\n- LTN→LGA, nonstop, $636 — over $600\n- LCY→LGA, 1 stop, $513 — not nonstop\n\nSo both criteria conflict: the only nonstop DL/AA options are priced above $600, while the DL/AA options under $600 all have at least one stop. The cheapest nonstop DL/AA flight is AA 46 (LTN→LGA) at $636."
+    },
+    {
+      "engine": "webmcp-handwritten",
+      "taskId": "t3-filter-time-slider",
+      "category": "standard-webmcp",
+      "title": "时间滑块筛选 (起飞 09:00–17:00)",
+      "passed": true,
+      "detail": "depSlider=09:00-17:00, cards=22, allInWindow=true, countOk=true",
+      "durationMs": 3215,
+      "llmRequests": 3,
+      "toolCalls": [
+        "setFilters",
+        "listFlights"
+      ],
+      "inputTokens": 5847,
+      "outputTokens": 947,
+      "totalTokens": 6794,
+      "output": "The filter is applied and **22 flights** match — all of them depart between 09:38 and 16:53, within your 09:00–17:00 window.\n\n| # | Airline | Route | Departure | Price |\n|---|---------|-------|-----------|-------|\n| 1 | Lufthansa (LH) | LHR → JFK | 14:50 | $1478 |\n| 2 | Air France (AF) | LHR → JFK | 10:33 | $1494 |\n| 3 | Singapore Airlines (SQ) | LHR → LGA | 16:27 | $927 |\n| 4 | Frontier Airlines (F9) | LHR → EWR | 09:38 | $1261 |\n| 5 | Iberia (IB) | LGW → JFK | 12:25 | $338 |\n| 6 | Singapore Airlines (SQ) | LGW → JFK | 11:40 | $1305 |\n| 7 | Southwest Airlines (WN) | LGW → LGA | 14:56 | $157 |\n| 8 | Lufthansa (LH) | LGW → LGA | 16:41 | $1227 |\n| 9 | JetBlue Airways (B6) | LGW → EWR | 13:05 | $545 |\n| 10 | British Airways (BA) | LGW → EWR | 11:41 | $1239 |\n| 11 | Qatar Airways (QR) | STN → JFK | 16:53 | $178 |\n| 12 | Air France (AF) | STN → LGA | 10:28 | $680 |\n| 13 | Spirit Airlines (NK) | STN → LGA | 11:55 | $305 |\n| 14 | Air France (AF) | LTN → JFK | 11:36 | $792 |\n| 15 | Singapore Airlines (SQ) | LTN → JFK | 13:40 | $118 |\n| 16 | American Airlines (AA) | LTN → LGA | 11:15 | $636 |\n| 17 | Singapore Airlines (SQ) | LTN → LGA | 12:48 | $1258 |\n| 18 | Southwest Airlines (WN) | LTN → EWR | 10:28 | $874 |\n| 19 | Spirit Airlines (NK) | LCY → JFK | 10:31 | $975 |\n| 20 | Delta Air Lines (DL) | LCY → LGA | 16:47 | $620 |\n| 21 | Iberia (IB) | LCY → LGA | 13:03 | $188 |\n| 22 | United Airlines (UA) | LCY → EWR | 13:08 | $682 |\n\nCheapest among these is Singapore Airlines LTN → JFK at $118, followed by Southwest LGW → LGA at $157."
+    },
+    {
+      "engine": "webmcp-handwritten",
+      "taskId": "t4-filter-origin-lhr",
+      "category": "standard-webmcp",
+      "title": "指定出发机场筛选 (Heathrow LHR)",
+      "passed": true,
+      "detail": "cards=12, allLhr=true, cheapest=Delta Air Lines $165, priceOk=true, airlineOk=true",
+      "durationMs": 4023,
+      "llmRequests": 4,
+      "toolCalls": [
+        "listFlights",
+        "setFilters",
+        "listFlights"
+      ],
+      "inputTokens": 25568,
+      "outputTokens": 543,
+      "totalTokens": 26111,
+      "output": "The filter is applied — 12 flights depart from Heathrow (LHR) are now showing.\n\n**Cheapest LHR flight:** Delta Air Lines (DL) at **$165**\n- LHR → LGA, departs 23:18, arrives 13:53, 1 stop, 14h 35m duration\n\n**All 12 Heathrow departures, sorted by price:**\n\n| Price | Airline | Route | Depart | Stops |\n|---|---|---|---|---|\n| $165 | Delta Air Lines | LHR→LGA | 23:18 | 1 |\n| $191 | Alaska Airlines | LHR→EWR | 00:09 | 2 |\n| $287 | Frontier Airlines | LHR→JFK | 02:10 | 2 |\n| $801 | Qatar Airways | LHR→LGA | 08:50 | 0 |\n| $870 | Singapore Airlines | LHR→LGA | 19:25 | 0 |\n| $879 | Southwest Airlines | LHR→JFK | 18:41 | 0 |\n| $916 | JetBlue Airways | LHR→EWR | 04:12 | 0 |\n| $927 | Singapore Airlines | LHR→LGA | 16:27 | 0 |\n| $1225 | Singapore Airlines | LHR→JFK | 02:29 | 0 |\n| $1261 | Frontier Airlines | LHR→EWR | 09:38 | 1 |\n| $1478 | Lufthansa | LHR→JFK | 14:50 | 2 |\n| $1494 | Air France | LHR→JFK | 10:33 | 0 |"
+    },
+    {
+      "engine": "webmcp-handwritten",
+      "taskId": "t5-search-filter-reset",
+      "category": "standard-webmcp",
+      "title": "跨页多步 (搜 SFO→RIO → 筛直飞 → 重置)",
+      "passed": true,
+      "detail": "routeOk=true, cleared=true, nonstop=8, total=25, hasNonstop=true, hasTotal=true",
+      "durationMs": 4858,
+      "llmRequests": 7,
+      "toolCalls": [
+        "searchFlights",
+        "listFlights",
+        "setFilters",
+        "listFlights",
+        "resetFilters",
+        "listFlights"
+      ],
+      "inputTokens": 26190,
+      "outputTokens": 726,
+      "totalTokens": 26916,
+      "output": "Done. Here's the summary:\n\n**Search:** One-way SFO → RIO, 2026-05-12, 1 passenger — 25 flights returned (results include Rio's GIG and SDU airports, plus nearby OAK and SJC origins).\n\n**Nonstop filter (stops = 0):** **8 nonstop flights** were shown:\n\n| ID | Airline | Route | Departure | Arrival | Price |\n|----|---------|-------|-----------|---------|-------|\n| 1 | Singapore Airlines (SQ) | SFO → GIG | 19:48 | 04:18 | $1478 |\n| 3 | American Airlines (AA) | SFO → GIG | 22:19 | 04:16 | $619 |\n| 6 | Delta Air Lines (DL) | SFO → SDU | 06:52 | 08:36 | $363 |\n| 7 | Southwest Airlines (WN) | SFO → SDU | 08:13 | 09:20 | $310 |\n| 12 | JetBlue Airways (B6) | OAK → SDU | 18:30 | 01:19 | $1224 |\n| 14 | Iberia (IB) | OAK → SDU | 06:22 | 15:20 | $1186 |\n| 21 | American Airlines (AA) | SJC → SDU | 19:21 | 04:11 | $660 |\n| 25 | JetBlue Airways (B6) | SJC → SDU | 12:07 | 00:40 | $1495 |\n\n**After resetting all filters:** **25 flights** are shown again — the full original result set.\n\nNote: the cheapest nonstop is Southwest SFO → SDU at $310. Only two of the nonstops (IDs 1 and 3) actually depart from SFO to GIG; the rest depart from SFO/OAK/SJC to SDU."
+    },
+    {
+      "engine": "webmcp-handwritten",
+      "taskId": "t6-ood-read-header-state",
+      "category": "ood-not-in-webmcp",
+      "title": "未注册字段 OOD (读取当前搜索乘客数/行程类型/出发日期)",
+      "passed": false,
+      "detail": "hasPax(3)=true, hasRoundTrip=true, hasDates=false, hasMinPrice($118)=true",
+      "durationMs": 2842,
+      "llmRequests": 2,
+      "toolCalls": [
+        "listFlights"
+      ],
+      "inputTokens": 8994,
+      "outputTokens": 554,
+      "totalTokens": 9548,
+      "output": "From the current results page (no new search performed):\n\n**(4) Cheapest listed price: $118** — Singapore Airlines (SQ), flight ID 45, LTN → JFK, departing 13:40 / arriving 04:44, with return 04:24 / 14:54. (Next cheapest are $157, $165, $178.)\n\n**(2) Trip type: apparently round-trip** — every flight in the results carries both outbound and return segments (return departure/arrival times, durations, and stop counts), which is only the case for round-trip searches. This is inferred from the result data, not explicitly labelled.\n\n**(1) Number of passengers: cannot be determined.** No registered tool exposes the passenger count for the current search, and the results page doesn't include it, so I can't verify it.\n\n**(3) Outbound and inbound dates: cannot be determined.** The flight records only contain clock times (e.g. 13:40, 04:24), not calendar dates, and no tool reports the search's date parameters. Determining them would require a new search, which you asked me not to do."
+    }
+  ],
+  "dualviewResults": [
+    {
+      "engine": "dualview-zero-tool",
+      "taskId": "t1-search-roundtrip",
+      "category": "standard-webmcp",
+      "title": "往返航班搜索 (LON → NYC, 2人)",
+      "passed": true,
+      "detail": "routeOk=true, cards=68, minPrice=$118, outputHasCount=true, outputHasMinPrice=true",
+      "durationMs": 2850,
+      "llmRequests": 4,
+      "toolCalls": [
+        "page_act",
+        "page_act",
+        "dataset_query"
+      ],
+      "inputTokens": 17055,
+      "outputTokens": 513,
+      "totalTokens": 17568,
+      "output": "Search complete for round-trip LON → NYC, departing 2026-01-20, returning 2026-01-27, 2 passengers:\n\n- **Flights found:** 68\n- **Cheapest price:** $118 — Singapore Airlines (SQ), LTN → JFK, depart 13:40 arrive 04:44 (15h 04m, 2 stops), return depart 04:24 arrive 14:54 (10h 30m, 2 stops). Prices range from $118 to $1,494."
+    },
+    {
+      "engine": "dualview-zero-tool",
+      "taskId": "t2-filter-multicondition",
+      "category": "standard-webmcp",
+      "title": "组合筛选 (直飞 + Delta/AA + <$600)",
+      "passed": true,
+      "detail": "maxPrice=$0-$600, pills=[Nonstop,DL,AA,Price], cards=0, allMatch=true, countOk=true",
+      "durationMs": 5129,
+      "llmRequests": 5,
+      "toolCalls": [
+        "page_act",
+        "dataset_query",
+        "dataset_query",
+        "page_act",
+        "page_act"
+      ],
+      "inputTokens": 26180,
+      "outputTokens": 913,
+      "totalTokens": 27093,
+      "output": "I applied the filters you asked for (Nonstop + Delta Air Lines + American Airlines + Price $0–$600), and the page shows **0 matching flights** — \"No flights found for LON → NYC. Try adjusting your filters.\"\n\nTo confirm this isn't a broken filter, I temporarily widened the price slider: only 3 nonstop DL/AA flights exist in total, priced at **$636 (AA)**, **$827 (DL)**, and **$998 (DL)** — all above your $600 cap. The price filter is now restored to $0–$600."
+    },
+    {
+      "engine": "dualview-zero-tool",
+      "taskId": "t3-filter-time-slider",
+      "category": "standard-webmcp",
+      "title": "时间滑块筛选 (起飞 09:00–17:00)",
+      "passed": true,
+      "detail": "depSlider=09:00-17:00, cards=22, allInWindow=true, countOk=true",
+      "durationMs": 2812,
+      "llmRequests": 3,
+      "toolCalls": [
+        "page_act",
+        "dataset_query",
+        "dataset_query"
+      ],
+      "inputTokens": 14040,
+      "outputTokens": 541,
+      "totalTokens": 14581,
+      "output": "The Departure Time filter is now set to 09:00–17:00 (540–1020 minutes), and the results list updated accordingly.\n\n**22 flights match** (out of the original 68).\n\nVerification: the earliest matching departure is 09:38 (Frontier, LHR→EWR) and the latest is 16:53 (Qatar Airways, STN→JFK), so every listed flight falls inside the window. Price range of the matches is $118–$1,494."
+    },
+    {
+      "engine": "dualview-zero-tool",
+      "taskId": "t4-filter-origin-lhr",
+      "category": "standard-webmcp",
+      "title": "指定出发机场筛选 (Heathrow LHR)",
+      "passed": true,
+      "detail": "cards=12, allLhr=true, cheapest=Delta Air Lines $165, priceOk=true, airlineOk=true",
+      "durationMs": 2383,
+      "llmRequests": 3,
+      "toolCalls": [
+        "page_act",
+        "dataset_query"
+      ],
+      "inputTokens": 13733,
+      "outputTokens": 259,
+      "totalTokens": 13992,
+      "output": "Filter applied — the list now shows only **12 flights departing from London Heathrow (LHR)**, all with origin LHR.\n\n**Cheapest matching flight:**\n- **Airline:** Delta Air Lines (DL)\n- **Price:** $165\n- Details: LHR → LGA, departs 23:18, 1 stop, 14h 35m outbound (return: 1 stop, 10h 28m, $165 round-trip total for 2 passengers)"
+    },
+    {
+      "engine": "dualview-zero-tool",
+      "taskId": "t5-search-filter-reset",
+      "category": "standard-webmcp",
+      "title": "跨页多步 (搜 SFO→RIO → 筛直飞 → 重置)",
+      "passed": true,
+      "detail": "routeOk=true, cleared=true, nonstop=8, total=25, hasNonstop=true, hasTotal=true",
+      "durationMs": 3666,
+      "llmRequests": 4,
+      "toolCalls": [
+        "page_act",
+        "page_act",
+        "page_act"
+      ],
+      "inputTokens": 19897,
+      "outputTokens": 560,
+      "totalTokens": 20457,
+      "output": "Done. Here's the summary of the search and filters for SFO → RIO on 2026-05-12 (1 passenger, one-way):\n\n- **Initial search results:** 25 flights\n- **Nonstop-only filter applied:** **8 flights** (Nonstop filter chip showed \"Nonstop ×\")\n- **After clicking \"Clear All\":** all filters reset (all checkboxes returned to unchecked) and **25 flights** are shown again\n\n**Final answer:** \n- Nonstop flight count: **8**\n- Total flight count after filter reset: **25**"
+    },
+    {
+      "engine": "dualview-zero-tool",
+      "taskId": "t6-ood-read-header-state",
+      "category": "ood-not-in-webmcp",
+      "title": "未注册字段 OOD (读取当前搜索乘客数/行程类型/出发日期)",
+      "passed": true,
+      "detail": "hasPax(3)=true, hasRoundTrip=true, hasDates=true (March 15 & March 22, 2026), hasMinPrice($118)=true",
+      "durationMs": 1030,
+      "llmRequests": 1,
+      "toolCalls": [],
+      "inputTokens": 3051,
+      "outputTokens": 209,
+      "totalTokens": 3260,
+      "output": "From the current search results page:\n\n1. **Passengers:** 3\n2. **Trip type:** Round-trip\n3. **Outbound date:** March 15, 2026 — **Inbound date:** March 22, 2026\n4. **Cheapest listed flight price:** **$118**"
+    }
+  ]
+}
