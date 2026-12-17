@@ -16,6 +16,9 @@ A zero-intrusion dual-artifact accessibility layer for React apps powered by bui
   <a href="./LICENSE">
     <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" />
   </a>
+  <a href="https://2heal1.github.io/wa11y/">
+    <img src="https://img.shields.io/badge/demo-live%20playground-2563eb.svg" alt="Live Playground" />
+  </a>
 </p>
 
 ---
@@ -26,7 +29,17 @@ At build time, a single Rspack / Webpack 5 plugin emits an optional sidecar mani
 
 ![wa11y Architecture](./docs/assets/architecture-en-light.svg)
 
-[原理与实现](./docs/architecture.md) · [API 参考](./docs/api.md)
+[Live Playground](https://2heal1.github.io/wa11y/) · [Example Source](./examples/playground) · [原理与实现](./docs/architecture.md) · [API 参考](./docs/api.md)
+
+---
+
+## Live Demo
+
+**Side-by-side (1× real-time)** on unmodified Google Chrome Labs `react-flightsearch` (`t2`: Nonstop + Delta/AA + Price ≤ $600, same `deepseek-flash` model): `wa11y` completes in **3.98s / 4 turns / 20.9k tok (PASS)** vs `browser-use@1.0.12` **26.54s / 18 turns / 244.2k tok (FAIL)**.
+
+![wa11y vs Browser Use side-by-side demo](./docs/assets/demo-flightsearch-t2.gif)
+
+<sub><a href="./docs/assets/demo-flightsearch-t2.mp4">Download crisp MP4 (206 KB)</a> · Try the zero-API-key <a href="https://2heal1.github.io/wa11y/">Interactive Playground</a> (inspect live <code>PageIR</code>, <code>agent-map.json</code>, batched <code>page_act()</code>, <code>dataset_query()</code>, and fail-closed danger guard — or plug in your own OpenAI-compatible key).</sub>
 
 ---
 
@@ -79,6 +92,7 @@ const receipt = await wa11y.act([
 ```bash
 npm ci
 npm test                 # Build all @wa11y/* packages and run Rspack + Webpack 5 parity tests
+npm run demo:playground  # Build and run the interactive playground at http://127.0.0.1:4173
 npm run release:npm:pack # Pack and verify npm release tarballs
 
 # Run Google Chrome Labs WebMCP vs wa11y benchmark (react-flightsearch)
