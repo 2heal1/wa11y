@@ -12,8 +12,9 @@ benchmarks/**/dist/
 benchmarks/**/dist-*/
 benchmarks/**/*.webm
 benchmarks/**/*.mp4
-benchmarks/nexface-comparison/
-benchmarks/storefront-comparison/
-benchmarks/arco-nexface-comparison/
+benchmarks/*-comparison/
+!benchmarks/webmcp-comparison/
 benchmarks/phase2-enterprise/
 docs/DEVELOPMENT_PLAN.md
+.venv/
+__pycache__/

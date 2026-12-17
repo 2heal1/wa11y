@@ -124,7 +124,7 @@ All benchmarks below were executed end-to-end in real headless Chromium using th
 
 Evaluated on unmodified Arco Design Pro (`@arco-design/web-react@2.66`) across 8 tasks: filter counting, cross-page lookup, 120-item virtualized Select, 8-field cross-card form, multi-step form with `RangePicker`, hidden Tab + Modal, cross-page workflow, and destructive delete fail-closed guard.
 
-| Metric | Browser Use (`1.0.12`, `?mode=none`) | Component-Library Bridge (`?mode=nexface`) | wa11y (vanilla Arco, `?mode=none`) |
+| Metric | Browser Use (`1.0.12`) | Component-Library Bridge | wa11y (vanilla Arco) |
 | :--- | :---: | :---: | :---: |
 | Component wrapper / bridge code | **0 LOC** | 5,357 LOC (replaces `@arco-design/web-react`) | **0 LOC wrapper** |
 | Pass rate (T1–T8) | 6 / 8<sup>1</sup> | 8 / 8 | **8 / 8** |
@@ -149,7 +149,7 @@ Target app: unmodified [GoogleChromeLabs/webmcp-tools `demos/react-flightsearch`
 
 <sub><sup>2</sup> `browser-use` failed `t2` because dragging the `rc-slider` upper handle landed on `$598` instead of `$600` (0 matching flights). It passed `t6` (OOD) in 13.82s / 9 steps (vs `wa11y` 1.03s / 1 step).</sub>
 
-Full breakdown: [WEBMCP_VS_DUALVIEW_REPORT.md](./benchmarks/webmcp-comparison/results/WEBMCP_VS_DUALVIEW_REPORT.md) · [browser-use-flightsearch.json](./benchmarks/webmcp-comparison/results/browser-use-flightsearch.json)
+Full breakdown: [WEBMCP_VS_DUALVIEW_REPORT.md](./benchmarks/webmcp-comparison/results/WEBMCP_VS_DUALVIEW_REPORT.md) · [browser-use-flightsearch.json](./benchmarks/webmcp-comparison/results/browser-use-flightsearch.json) · [run-browser-use-bench.py](./benchmarks/webmcp-comparison/run-browser-use-bench.py)
 
 ### Enterprise Heavy UI (ECharts Canvas + 5,000-Row Virtual Table + AntD / Radix Portals)
 
