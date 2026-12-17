@@ -24,7 +24,7 @@ A zero-intrusion dual-artifact accessibility layer for React apps powered by bui
 
 At build time, a single Rspack / Webpack 5 plugin emits an optional sidecar manifest (`agent-map.json`) while keeping human-facing JS bundles virtually untouched. At runtime, wa11y cross-checks React's committed Fiber tree against live DOM visibility to produce a compact, summarized `PageIR` — including closed Portal selects, range sliders, date range pickers, ECharts canvas data, and 5,000-row virtualized tables — executable through three constant generic primitives (`page_observe`, `page_act`, `dataset_query`), with fail-closed guards on destructive controls.
 
-![wa11y Architecture](./docs/assets/architecture-light.svg)
+![wa11y Architecture](./docs/assets/architecture-en-light.svg)
 
 [原理与实现](./docs/architecture.md) · [API 参考](./docs/api.md)
 
